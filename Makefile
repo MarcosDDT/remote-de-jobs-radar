@@ -12,10 +12,10 @@ endif
 VENV := .venv
 PY := $(VENV)/bin/python
 
-.PHONY: help init build up db-init airflow-shell dbt-debug dbt-build dbt-freshness down ps logs psql clean venv lint test extract-load
+.PHONY: help init build up db-init airflow-shell dbt-debug dbt-build dbt-freshness down ps logs psql clean venv lint test extract-load notify telegram-chat-id telegram-test
 
 help: ## Show available targets
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-8s\033[0m %s\n", $$1, $$2}'
+	@grep -hE '^[a-zA-Z_-]+:.*?## ' Makefile | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
 init: ## Create .env from .env.example (never overwrites) and the logs folder
 	@mkdir -p logs
@@ -73,6 +73,15 @@ test: ## Run pytest (DB tests use a throwaway jobs_test database; need `make up`
 
 extract-load: ## Fetch both sources from the real APIs into the jobs database
 	$(PY) -m jobs_tracker extract-load --source remoteok --source arbeitnow
+
+notify: ## Send new matches to Telegram (dry-run if no token in .env)
+	$(PY) -m jobs_tracker notify
+
+telegram-chat-id: ## Print the chat id of whoever messaged your bot
+	$(PY) -m jobs_tracker telegram-chat-id
+
+telegram-test: ## Send a test message to TELEGRAM_CHAT_ID
+	$(PY) -m jobs_tracker telegram-test
 
 clean: ## Stop the stack AND delete this project's volumes (all data!)
 	@read -p "This deletes the remote-de-jobs-radar data volume. Continue? [y/N] " ans; \

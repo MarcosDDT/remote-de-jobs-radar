@@ -69,6 +69,12 @@ services:
       DBT_PASSWORD: ${POSTGRES_PASSWORD}
       DBT_DBNAME: ${JOBS_DB:-jobs}
       DBT_PROFILES_DIR: /opt/airflow/dbt
+      # Telegram alerts (phase 5). Empty token/chat id => notifier dry-run.
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      NOTIFY_MIN_SCORE: ${NOTIFY_MIN_SCORE:-60}
+      NOTIFY_LOOKBACK_DAYS: ${NOTIFY_LOOKBACK_DAYS:-3}
+      NOTIFY_MAX_PER_RUN: ${NOTIFY_MAX_PER_RUN:-15}
     ports:
       - "127.0.0.1:${AIRFLOW_HOST_PORT:-8080}:8080"
     volumes:

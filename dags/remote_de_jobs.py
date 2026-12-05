@@ -59,9 +59,19 @@ def remote_de_jobs():
         # models. Freshness runs afterwards and fails the task if raw data is stale.
         return f"cd {DBT_DIR} && {DBT_BIN} build && {DBT_BIN} source freshness"
 
+    # Default trigger rule (all_success): if dbt failed, the marts may be stale
+    # or broken, so no alerts are sent from them.
     @task
-    def notify() -> None:
-        log.info("Telegram notifier will be wired in phase 5")
+    def notify() -> int:
+        from airflow.providers.postgres.hooks.postgres import PostgresHook
+
+        from jobs_tracker.notify import notify as send_notifications
+
+        conn = PostgresHook(postgres_conn_id="jobs_db").get_conn()
+        try:
+            return send_notifications(conn)
+        finally:
+            conn.close()
 
     extract_load.expand(source=SOURCES) >> dbt_build() >> notify()
 
