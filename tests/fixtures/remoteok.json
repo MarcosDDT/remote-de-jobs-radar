@@ -1,0 +1,57 @@
+[
+  {
+    "last_updated": 1764921600,
+    "legal": "API Terms of Service: Please link back to the URL on Remote OK and mention Remote OK as a source, so we get traffic back from your site. If you do not we'll have to suspend API access."
+  },
+  {
+    "slug": "remote-senior-data-engineer-northwind-analytics-1093001",
+    "id": "1093001",
+    "epoch": 1764885600,
+    "date": "2025-12-04T22:00:00+00:00",
+    "company": "Northwind Analytics",
+    "company_logo": "",
+    "position": "Senior Data Engineer",
+    "tags": ["Python", "SQL", "Airflow", "dbt", "AWS"],
+    "logo": "",
+    "description": "<p>We are looking for a <strong>Senior Data Engineer</strong> to own our ELT pipelines built on Airflow, dbt and Redshift.</p><ul><li>5+ years with Python and SQL</li><li>Experience with AWS</li></ul>",
+    "location": "Worldwide",
+    "salary_min": 90000,
+    "salary_max": 130000,
+    "apply_url": "https://remoteok.com/remote-jobs/remote-senior-data-engineer-northwind-analytics-1093001",
+    "url": "https://remoteok.com/remote-jobs/remote-senior-data-engineer-northwind-analytics-1093001"
+  },
+  {
+    "slug": "remote-analytics-engineer-blue-harbor-1093002",
+    "id": "1093002",
+    "epoch": 1764799200,
+    "date": "2025-12-03T22:00:00+00:00",
+    "company": "Blue Harbor",
+    "company_logo": "",
+    "position": "Analytics Engineer",
+    "tags": ["dbt", "Snowflake", "SQL"],
+    "logo": "",
+    "description": "<p>Join our data team as an Analytics Engineer. You will model data in dbt on Snowflake.</p>",
+    "location": "Europe, EMEA",
+    "salary_min": 0,
+    "salary_max": 0,
+    "apply_url": "https://remoteok.com/remote-jobs/remote-analytics-engineer-blue-harbor-1093002",
+    "url": "https://remoteok.com/remote-jobs/remote-analytics-engineer-blue-harbor-1093002"
+  },
+  {
+    "slug": "remote-frontend-developer-pixelcraft-1093003",
+    "id": "1093003",
+    "epoch": 1764712800,
+    "date": "2025-12-02T22:00:00+00:00",
+    "company": "PixelCraft",
+    "company_logo": "",
+    "position": "Frontend Developer",
+    "tags": ["React", "TypeScript"],
+    "logo": "",
+    "description": "<p>Build delightful UIs with React and TypeScript. <b>US only</b>.</p>",
+    "location": "United States",
+    "salary_min": "",
+    "salary_max": "",
+    "apply_url": "https://remoteok.com/remote-jobs/remote-frontend-developer-pixelcraft-1093003",
+    "url": "https://remoteok.com/remote-jobs/remote-frontend-developer-pixelcraft-1093003"
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "data": [
+    {
+      "slug": "data-engineer-m-w-d-remote-datenwerk-gmbh-berlin-412233",
+      "company_name": "Datenwerk GmbH",
+      "title": "Data Engineer (m/w/d) - Remote",
+      "description": "<p>Wir suchen einen <strong>Data Engineer</strong> mit Erfahrung in Python, SQL, Apache Airflow und dbt.</p>",
+      "remote": true,
+      "url": "https://www.arbeitnow.com/jobs/companies/datenwerk-gmbh/data-engineer-m-w-d-remote-datenwerk-gmbh-berlin-412233",
+      "tags": ["Data Engineering", "Python", "SQL"],
+      "job_types": ["full time"],
+      "location": "Berlin",
+      "created_at": 1764849600
+    },
+    {
+      "slug": "senior-analytics-engineer-remote-eu-cloudlytics-412235",
+      "company_name": "Cloudlytics",
+      "title": "Senior Analytics Engineer (Remote, EU)",
+      "description": "<p>Own our dbt project and data models. Remote within Europe, including Spain.</p>",
+      "remote": true,
+      "url": "https://www.arbeitnow.com/jobs/companies/cloudlytics/senior-analytics-engineer-remote-eu-cloudlytics-412235",
+      "tags": ["dbt", "SQL", "BigQuery"],
+      "job_types": ["full time"],
+      "location": "Remote",
+      "created_at": 1764676800
+    }
+  ],
+  "links": {
+    "first": "https://www.arbeitnow.com/api/job-board-api?page=1",
+    "last": null,
+    "prev": "https://www.arbeitnow.com/api/job-board-api?page=1",
+    "next": null
+  },
+  "meta": {
+    "current_page": 2,
+    "from": 3,
+    "path": "https://www.arbeitnow.com/api/job-board-api",
+    "per_page": 2,
+    "to": 4
+  }
+}

@@ -9,7 +9,10 @@ export
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help init up down ps logs psql clean
+VENV := .venv
+PY := $(VENV)/bin/python
+
+.PHONY: help init up down ps logs psql clean venv lint test extract-load
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-8s\033[0m %s\n", $$1, $$2}'
@@ -32,6 +35,21 @@ logs: ## Follow logs of all services
 
 psql: ## Open a psql shell on the jobs database inside the container
 	$(COMPOSE) exec postgres psql -U $(POSTGRES_USER) -d $(JOBS_DB)
+
+venv: ## Create .venv with the package (editable) and dev tools
+	python3.12 -m venv $(VENV)
+	$(PY) -m pip install --quiet --upgrade pip
+	$(PY) -m pip install --quiet -e ".[dev]"
+
+lint: ## Run ruff (lint + format check)
+	$(PY) -m ruff check .
+	$(PY) -m ruff format --check .
+
+test: ## Run pytest (DB tests use a throwaway jobs_test database; need `make up`)
+	$(PY) -m pytest -v
+
+extract-load: ## Fetch both sources from the real APIs into the jobs database
+	$(PY) -m jobs_tracker extract-load --source remoteok --source arbeitnow
 
 clean: ## Stop the stack AND delete this project's volumes (all data!)
 	@read -p "This deletes the remote-de-jobs-radar data volume. Continue? [y/N] " ans; \

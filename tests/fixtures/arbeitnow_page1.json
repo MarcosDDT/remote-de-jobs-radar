@@ -1,0 +1,43 @@
+{
+  "data": [
+    {
+      "slug": "data-engineer-m-w-d-remote-datenwerk-gmbh-berlin-412233",
+      "company_name": "Datenwerk GmbH",
+      "title": "Data Engineer (m/w/d) - Remote",
+      "description": "<p>Wir suchen einen <strong>Data Engineer</strong> mit Erfahrung in Python, SQL und Apache Airflow.</p>",
+      "remote": true,
+      "url": "https://www.arbeitnow.com/jobs/companies/datenwerk-gmbh/data-engineer-m-w-d-remote-datenwerk-gmbh-berlin-412233",
+      "tags": ["Data Engineering", "Python", "SQL"],
+      "job_types": ["full time"],
+      "location": "Berlin",
+      "created_at": 1764849600
+    },
+    {
+      "slug": "werkstudent-marketing-hamburg-shop-412234",
+      "company_name": "Hamburg Shop AG",
+      "title": "Werkstudent Marketing",
+      "description": "<p>Unterstützung im Online-Marketing.</p>",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/companies/hamburg-shop-ag/werkstudent-marketing-hamburg-shop-412234",
+      "tags": ["Marketing"],
+      "job_types": ["working student"],
+      "location": "Hamburg",
+      "created_at": 1764763200
+    }
+  ],
+  "links": {
+    "first": "https://www.arbeitnow.com/api/job-board-api?page=1",
+    "last": null,
+    "prev": null,
+    "next": "https://www.arbeitnow.com/api/job-board-api?page=2"
+  },
+  "meta": {
+    "current_page": 1,
+    "from": 1,
+    "path": "https://www.arbeitnow.com/api/job-board-api",
+    "per_page": 2,
+    "to": 2,
+    "terms": "This is a free public API for jobs, please do not abuse. By using the API, you agree to the terms of service.",
+    "info": "Jobs are updated every hour and order by the `created_at` timestamp."
+  }
+}
