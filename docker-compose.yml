@@ -13,8 +13,9 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       # Default database created by the image itself (used for admin tasks).
       POSTGRES_DB: postgres
-      # Read by our init script to create the application database.
+      # Read by our init script to create the application databases.
       JOBS_DB: ${JOBS_DB:-jobs}
+      AIRFLOW_DB: ${AIRFLOW_DB:-airflow}
     ports:
       # Bind to loopback only: the database is never reachable from the LAN.
       - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
@@ -31,6 +32,57 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
+
+  airflow:
+    build: .
+    image: remote-de-jobs-radar/airflow:local
+    container_name: rdjr-airflow
+    restart: unless-stopped
+    # `standalone` runs every Airflow component in one container (db migrate,
+    # api-server/UI, scheduler, dag-processor, triggerer). Fine for local use;
+    # production would run each component separately.
+    command: standalone
+    # Run as your host user (group 0 is required by the Airflow image) so files
+    # written to the bind mounts (logs, dbt target/) belong to you, not root.
+    user: "${AIRFLOW_UID:?run make init}:0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Airflow's own metadata lives in a separate database on the same server.
+      # `postgres` is the service name: Compose's DNS resolves it on the
+      # project network, and 5432 is the container port (not the host's 5433).
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${AIRFLOW_DB:-airflow}
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: Europe/Madrid
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      # Local only: every visitor of the UI is an admin, no login screen.
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      # Airflow connection `jobs_db`, defined as a URI in an env var
+      # (AIRFLOW_CONN_<CONN_ID>), so it is never stored in the metadata DB.
+      AIRFLOW_CONN_JOBS_DB: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${JOBS_DB:-jobs}
+      # Used by dbt's profiles.yml (phase 4) through env_var().
+      DBT_HOST: postgres
+      DBT_PORT: "5432"
+      DBT_USER: ${POSTGRES_USER}
+      DBT_PASSWORD: ${POSTGRES_PASSWORD}
+      DBT_DBNAME: ${JOBS_DB:-jobs}
+      DBT_PROFILES_DIR: /opt/airflow/dbt
+    ports:
+      - "127.0.0.1:${AIRFLOW_HOST_PORT:-8080}:8080"
+    volumes:
+      # Bind mounts: host folders shown inside the container, edits are live.
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./dbt:/opt/airflow/dbt
+      - ./logs:/opt/airflow/logs
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
 
 volumes:
   pgdata:

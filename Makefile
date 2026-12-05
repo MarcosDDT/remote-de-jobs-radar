@@ -12,17 +12,28 @@ endif
 VENV := .venv
 PY := $(VENV)/bin/python
 
-.PHONY: help init up down ps logs psql clean venv lint test extract-load
+.PHONY: help init build up db-init airflow-shell down ps logs psql clean venv lint test extract-load
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-8s\033[0m %s\n", $$1, $$2}'
 
-init: ## Create .env from .env.example (never overwrites an existing one)
+init: ## Create .env from .env.example (never overwrites) and the logs folder
+	@mkdir -p logs
 	@if [ -f .env ]; then echo ".env already exists, leaving it untouched"; \
-	else cp .env.example .env && echo "Created .env - edit it before 'make up'"; fi
+	else sed "s/^AIRFLOW_UID=.*/AIRFLOW_UID=$$(id -u)/" .env.example > .env \
+	&& echo "Created .env - set POSTGRES_PASSWORD before 'make up'"; fi
+
+build: ## Build the custom Airflow image (Airflow + dbt venv)
+	$(COMPOSE) build
 
 up: ## Start the stack in the background and wait until it is healthy
-	$(COMPOSE) up -d --wait
+	$(COMPOSE) up -d --build --wait
+
+db-init: ## Re-run the (idempotent) database init script on an existing volume
+	$(COMPOSE) exec postgres sh /docker-entrypoint-initdb.d/01-create-databases.sh
+
+airflow-shell: ## Open a bash shell inside the Airflow container
+	$(COMPOSE) exec airflow bash
 
 down: ## Stop and remove containers (data volume is kept)
 	$(COMPOSE) down

@@ -1,0 +1,3 @@
+# Installed into /opt/dbt-venv, isolated from Airflow's own dependencies.
+dbt-core~=1.11.0
+dbt-postgres~=1.11.0
