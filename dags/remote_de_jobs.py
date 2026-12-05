@@ -55,12 +55,9 @@ def remote_de_jobs():
 
     @task.bash(trigger_rule="all_done")
     def dbt_build() -> str:
-        # Exit code 99 marks the task as skipped (until the dbt project exists).
-        return (
-            f"cd {DBT_DIR} && "
-            f'if [ ! -f dbt_project.yml ]; then echo "No dbt project yet"; exit 99; fi && '
-            f"{DBT_BIN} deps --quiet && {DBT_BIN} build --target-path target"
-        )
+        # build = seed + run + test in DAG order; a failing test stops downstream
+        # models. Freshness runs afterwards and fails the task if raw data is stale.
+        return f"cd {DBT_DIR} && {DBT_BIN} build && {DBT_BIN} source freshness"
 
     @task
     def notify() -> None:

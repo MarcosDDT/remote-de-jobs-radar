@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_remoteok__jobs
+    description: RemoteOK postings in the common job schema (one row per posting).
+    columns: &common_columns
+      - name: job_key
+        description: "Surrogate key '<source>:<source_job_id>', unique across sources."
+        data_tests: [unique, not_null]
+      - name: source
+        data_tests: [not_null]
+      - name: title
+      - name: company
+      - name: location
+      - name: is_remote
+        data_tests: [not_null]
+      - name: tags
+        description: Lower-cased tags (empty array if the API sent no array).
+      - name: url
+        description: Link to the posting on the source site.
+      - name: salary_min
+        description: Yearly minimum salary; NULL when missing, empty or 0.
+      - name: salary_max
+      - name: posted_at
+        description: When the posting was published at the source.
+      - name: description_text
+        description: Description with HTML removed.
+      - name: first_seen_at
+        description: First time our pipeline saw this posting.
+
+  - name: stg_arbeitnow__jobs
+    description: Arbeitnow postings in the common job schema (one row per posting).
+    columns: *common_columns

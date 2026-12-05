@@ -1,0 +1,33 @@
+name: remote_de_jobs_radar
+version: "1.0.0"
+profile: remote_de_jobs_radar
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+
+# Schema names are used verbatim thanks to macros/generate_schema_name.sql:
+# staging, intermediate, marts and seeds (not <target_schema>_staging, ...).
+models:
+  remote_de_jobs_radar:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  remote_de_jobs_radar:
+    +schema: seeds
+    match_keywords:
+      +column_types:
+        pattern: text
+        match_on: text
+        weight: integer
+        label: text

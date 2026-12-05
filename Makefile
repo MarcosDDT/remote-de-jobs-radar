@@ -12,7 +12,7 @@ endif
 VENV := .venv
 PY := $(VENV)/bin/python
 
-.PHONY: help init build up db-init airflow-shell down ps logs psql clean venv lint test extract-load
+.PHONY: help init build up db-init airflow-shell dbt-debug dbt-build dbt-freshness down ps logs psql clean venv lint test extract-load
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-8s\033[0m %s\n", $$1, $$2}'
@@ -34,6 +34,18 @@ db-init: ## Re-run the (idempotent) database init script on an existing volume
 
 airflow-shell: ## Open a bash shell inside the Airflow container
 	$(COMPOSE) exec airflow bash
+
+# dbt runs inside the Airflow container: same image, venv and env vars as the DAG.
+DBT := $(COMPOSE) exec -w /opt/airflow/dbt airflow /opt/dbt-venv/bin/dbt
+
+dbt-debug: ## Check dbt can reach Postgres
+	$(DBT) debug
+
+dbt-build: ## Seed, run and test every dbt model
+	$(DBT) build
+
+dbt-freshness: ## Check how recent the raw data is
+	$(DBT) source freshness
 
 down: ## Stop and remove containers (data volume is kept)
 	$(COMPOSE) down

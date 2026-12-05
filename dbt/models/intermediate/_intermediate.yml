@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: int_jobs__scored
+    description: Union of every source's staging model plus profile-match scoring.
+    columns:
+      - name: job_key
+        data_tests: [unique, not_null]
+      - name: source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [remoteok, arbeitnow]
+      - name: match_score
+        description: Sum of the weights of every matching rule (can be negative).
+        data_tests: [not_null]
+      - name: matched_labels
+        description: Labels of the rules that matched, sorted alphabetically.
+      - name: is_target_role
+        description: True when the title matches a positive title rule.
+        data_tests: [not_null]

@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: fct_de_jobs
+    description: >
+      Remote postings whose title matches a target role (data / analytics /
+      data platform engineer), with their profile-match score. Read by the
+      Telegram notifier.
+    columns:
+      - name: job_key
+        data_tests: [unique, not_null]
+      - name: source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [remoteok, arbeitnow]
+      - name: url
+        data_tests: [not_null]
+      - name: match_score
+        data_tests: [not_null]
+      - name: matched_labels
+        description: Why the posting scored what it did.
+
+  - name: agg_skill_demand_weekly
+    description: Weekly count and share of target-role postings (remote or not) mentioning each seed skill.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            columns: [week_start, skill]
+    columns:
+      - name: week_start
+        description: Monday of the ISO week the postings were published.
+        data_tests: [not_null]
+      - name: skill
+        data_tests: [not_null]
+      - name: job_count
+      - name: share_of_jobs
+        description: job_count / jobs_in_week.

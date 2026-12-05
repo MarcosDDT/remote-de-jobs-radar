@@ -1,0 +1,24 @@
+version: 2
+
+seeds:
+  - name: match_keywords
+    description: >
+      Scoring rules. Each row is a case-insensitive Postgres regex (\m and \M
+      are word boundaries) applied to one field of a posting. Tune the profile
+      by editing this file: no SQL changes needed.
+    columns:
+      - name: pattern
+        data_tests: [unique, not_null]
+      - name: match_on
+        description: "title = job title; text = title + location + description + tags; location = location only."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [title, text, location]
+      - name: weight
+        description: Points added (negative = penalty) when the pattern matches.
+        data_tests: [not_null]
+      - name: label
+        description: Human-readable reason shown in matched_labels.
+        data_tests: [not_null]

@@ -1,0 +1,17 @@
+pattern,match_on,weight,label
+\mdata engineers?\M,title,50,data engineer
+\manalytics engineers?\M,title,40,analytics engineer
+\m(data platform|etl|elt|data pipeline) (engineer|developer)s?\M,title,35,data platform engineer
+\mairflow\M,text,10,airflow
+\mdbt\M,text,10,dbt
+\mredshift\M,text,10,redshift
+\msnowflake\M,text,5,snowflake
+\mspark\M,text,5,spark
+\mpython\M,text,5,python
+\msql\M,text,5,sql
+\maws\M,text,5,aws
+\m(worldwide|anywhere|global)\M,location,15,worldwide
+\m(europe|eu|emea)\M,location,15,europe
+\m(spain|españa|madrid|barcelona|valencia)\M,location,20,spain
+\m(us|usa)[ -]only\M,text,-30,us only
+\m(usa|united states|north america)\M,location,-30,north america
