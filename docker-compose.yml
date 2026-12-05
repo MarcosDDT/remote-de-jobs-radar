@@ -1,0 +1,36 @@
+# Local stack for remote-de-jobs-radar.
+# The top-level `name` prefixes every container, volume and network created
+# by this file, so nothing here collides with other Compose projects.
+name: remote-de-jobs-radar
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rdjr-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # Default database created by the image itself (used for admin tasks).
+      POSTGRES_DB: postgres
+      # Read by our init script to create the application database.
+      JOBS_DB: ${JOBS_DB:-jobs}
+    ports:
+      # Bind to loopback only: the database is never reachable from the LAN.
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      # Named volume: data survives `docker compose down` and container rebuilds.
+      - pgdata:/var/lib/postgresql/data
+      # Scripts here run only when the data directory is empty (first start).
+      - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Probe over TCP on purpose: during first-time init Postgres listens only
+      # on the Unix socket, so the container is not "healthy" until init is done.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${JOBS_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  pgdata:
