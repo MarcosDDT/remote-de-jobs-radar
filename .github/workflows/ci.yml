@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  # Throwaway credentials for the service containers of this workflow only.
+  POSTGRES_USER: radar
+  POSTGRES_PASSWORD: ci-only
+  POSTGRES_HOST_PORT: "5432"
+  JOBS_DB: jobs
+
+jobs:
+  lint-test:
+    name: Ruff + pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      # Without a database the integration tests would be silently skipped.
+      postgres: &postgres
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: radar
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: jobs
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U radar -d jobs"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -v
+
+  dbt:
+    name: dbt build on fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres: *postgres
+    env:
+      DBT_HOST: 127.0.0.1
+      DBT_PORT: "5432"
+      DBT_USER: radar
+      DBT_PASSWORD: ci-only
+      DBT_DBNAME: jobs
+      DBT_PROFILES_DIR: ${{ github.workspace }}/dbt
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -e ".[dev]" -r docker/airflow/requirements-dbt.txt
+      - name: Load API fixtures into the raw layer
+        run: python tests/load_fixtures.py
+      - run: dbt build
+        working-directory: dbt
+      - run: dbt source freshness
+        working-directory: dbt
+      - name: Check the expected jobs reached the mart
+        run: python tests/check_marts.py
+
+  dag:
+    name: DAG integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AIRFLOW_VERSION: "3.4.0"
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      # The constraints file pins the exact dependency set this Airflow release
+      # was tested with, so the install is reproducible.
+      - name: Install Airflow with its constraints file
+        run: |
+          pip install -e . pytest "apache-airflow[postgres]==${AIRFLOW_VERSION}" \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
+      - run: airflow db migrate
+      - run: pytest -v tests/test_dag.py

@@ -1,8 +1,8 @@
 """Send new high-scoring postings from marts.fct_de_jobs to Telegram.
 
-Delivery is at-most-once per posting: each job is recorded in
-ops.notified_jobs right after its message is sent (and committed), so if the
-task fails halfway and Airflow retries it, already-sent jobs are not sent again.
+Delivery is at-least-once: each job is recorded in ops.notified_jobs (and
+committed) right after its message is sent, so an Airflow retry skips what was
+already delivered. Only a crash between the two steps can repeat one message.
 
 Without TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID the notifier runs in dry-run
 mode: messages are only logged and nothing is marked as notified.
